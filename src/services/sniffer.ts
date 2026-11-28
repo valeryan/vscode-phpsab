@@ -5,7 +5,6 @@ import {
   Disposable,
   TextDocument,
   TextDocumentChangeEvent,
-  Uri,
   window,
   workspace,
 } from 'vscode';
