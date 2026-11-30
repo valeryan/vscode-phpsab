@@ -554,6 +554,12 @@ This error occurs when something goes wrong in phpcs execution such as PHP Notic
 
 Execute the `phpcbf` command in your terminal with `--report=json` and see whether the output contains anything other than valid json.
 
+### Sniffer run failure / No diagnostics showing
+
+If a sniffer run fails, its previous diagnostics are cleared to prevent stale information from being displayed, both in the editor on-hover intellisense and in the Problems panel.
+
+Please check the extension's output channel for error details.
+
 ## Acknowledgements
 
 This extension is based off of the `phpcs` extension created by [Ioannis Kappas](https://github.com/ikappas/vscode-phpcs/), the `PHP Sniffer` extension create by [wongjn](https://github.com/wongjn/vscode-php-sniffer) and the existing `phpcbf` extension by [Per Søderlind](https://github.com/soderlind/vscode-phpcbf). It uses some portions of these extensions to provide the `phpcs & phpcbf` functionality with auto config search.

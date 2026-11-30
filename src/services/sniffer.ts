@@ -1,5 +1,5 @@
 import { debounce } from 'lodash';
-import { spawn, SpawnOptions } from 'node:child_process';
+import { ChildProcess, spawn, SpawnOptions } from 'node:child_process';
 import {
   CancellationTokenSource,
   Disposable,
@@ -11,6 +11,7 @@ import {
 import { OriginalCommand } from '../interfaces/common';
 import { ConsoleError } from '../interfaces/console-error';
 import { SettingsManager, SnifferMode } from '../interfaces/settings';
+import { SnifferRunner } from '../interfaces/sniffer';
 import { createStandardsPathResolver } from '../resolvers/standards-path-resolver';
 import {
   determineNodeError,
@@ -44,20 +45,41 @@ let settingsManager: SettingsManager;
 let validatorListener: Disposable;
 
 /**
- * A map of cancellation tokens for currently running validations.
- * @type {Map<string, CancellationTokenSource>}
+ * A map of cancellation sources and processes for running validations.
+ * @type {Map<string, SnifferRunner>}
  */
-const runnerCancellations: Map<string, CancellationTokenSource> = new Map();
+const runnerCancellations: Map<string, SnifferRunner> = new Map();
 
 /**
  * Cleans up the runner and removes it from the cancellation map.
  * @param {string} key The key corresponding to the document URI.
- * @param {CancellationTokenSource} runner The cancellation token source to clean up.
+ * @param {SnifferRunner} runner The runner to clean up.
  */
-const cleanupRunner = (key: string, runner: CancellationTokenSource): void => {
+const cleanupRunner = (key: string, runner: SnifferRunner): void => {
   if (runnerCancellations.get(key) === runner) {
     runnerCancellations.delete(key);
-    runner.dispose();
+    runner.cancellation.dispose();
+  }
+};
+
+/**
+ * Cancels the validation for the given document URI.
+ * @param {string} key The key corresponding to the document URI.
+ */
+const cancelValidation = (key: string): void => {
+  const runner = runnerCancellations.get(key);
+  if (runner) {
+    runner.cancellation.cancel();
+    cleanupRunner(key, runner);
+  }
+};
+
+/**
+ * Cancels and cleans up all active validations.
+ */
+const cancelAllValidations = (): void => {
+  for (const key of runnerCancellations.keys()) {
+    cancelValidation(key);
   }
 };
 
@@ -74,7 +96,11 @@ const validate = async (document: TextDocument): Promise<void> => {
   const resourceConf = settings.resources[workspaceFolder?.index ?? 0];
   const key = document.uri.toString();
 
-  // If the document should not be processed, return early.
+  // Cancel any ongoing validation for this document before starting a new one.
+  cancelValidation(key);
+
+  // If the document should not be processed, clear any existing
+  // diagnostics in the document and return early.
   if (shouldProcess(document, resourceConf, 'sniffer') === false) {
     clearDocumentDiagnostics(document);
     return;
@@ -82,54 +108,100 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   logger.startTimer('Sniffer');
 
-  const runner = new CancellationTokenSource();
+  const runner: SnifferRunner = {
+    cancellation: new CancellationTokenSource(),
+  };
   runnerCancellations.set(key, runner);
-  const { token } = runner;
+  const { token } = runner.cancellation;
 
   let standard: string;
 
+  // Attempt to resolve the standards path for the sniffer, otherwise handle errors gracefully.
   try {
     standard = await createStandardsPathResolver(
       document,
       resourceConf,
     ).resolve();
   } catch (error: unknown) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    window.showErrorMessage(errorMessage, 'OK');
-    logger.error(errorMessage);
+    // If an error occurs and the cancellation token has not been cancelled,
+    // handle the error, and clear stale diagnostics.
+    if (!token.isCancellationRequested) {
+      clearDocumentDiagnostics(document);
 
+      // Construct and display the error message for the user.
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      window.showErrorMessage(errorMessage, 'OK');
+      logger.error(errorMessage);
+    }
+
+    // Clean up and return early to prevent further processing.
+    cleanupRunner(key, runner);
+    logger.endTimer('Sniffer');
     return;
   }
 
-  const lintArgs = getArgs(
-    document.fileName,
-    standard,
-    resourceConf.snifferArguments,
-    'sniffer',
-  );
-
-  let fileText = document.getText();
-
-  const options: SpawnOptions = {
-    cwd:
-      resourceConf.workspaceRoot !== null
-        ? resourceConf.workspaceRoot
-        : undefined,
-    env: settings.environment,
-    // Required to prevent EINVAL errors when spawning .bat files on Windows.
-    // https://github.com/valeryan/vscode-phpsab/issues/128
-    // https://github.com/nodejs/node/issues/52554
-    shell: true,
-  };
+  // If the cancellation token has been cancelled (ie. the validation was cancelled or
+  // the document was closed), clean up and return early to prevent further processing.
+  if (token.isCancellationRequested) {
+    cleanupRunner(key, runner);
+    logger.endTimer('Sniffer');
+    return;
+  }
 
   const CSExecutable = resourceConf.executablePathCS;
-  const parsedArgs = parseArgs(lintArgs);
+  let lintArgs: string[];
+  let fileText: string;
+  let sniffer: ChildProcess;
 
-  const command = constructCommandString(CSExecutable, parsedArgs);
+  // Attempt to spawn the sniffer process with the arguments
+  // and options, otherwise handle errors gracefully.
+  try {
+    // Get the arguments for the sniffer command.
+    lintArgs = getArgs(
+      document.fileName,
+      standard,
+      resourceConf.snifferArguments,
+      'sniffer',
+    );
+    // Get the text content of the document to be processed by the sniffer.
+    fileText = document.getText();
 
-  logger.info(`SNIFFER COMMAND: ${command}`);
+    // Construct the spawn options.
+    const options: SpawnOptions = {
+      cwd:
+        resourceConf.workspaceRoot !== null
+          ? resourceConf.workspaceRoot
+          : undefined,
+      env: settings.environment,
+      // Required to prevent EINVAL errors when spawning .bat files on Windows.
+      // https://github.com/valeryan/vscode-phpsab/issues/128
+      // https://github.com/nodejs/node/issues/52554
+      shell: true,
+    };
 
-  const sniffer = spawn(command, options);
+    // Construct the full command string.
+    const command = constructCommandString(CSExecutable, parseArgs(lintArgs));
+    logger.info(`SNIFFER COMMAND: ${command}`);
+
+    // Spawn the sniffer process with the constructed command and options.
+    sniffer = spawn(command, options);
+    // Store the spawned sniffer process in the runner for later reference and management.
+    runner.process = sniffer;
+  } catch (error: unknown) {
+    // Clear any existing diagnostics for the document before handling the error.
+    clearDocumentDiagnostics(document);
+
+    // Log the error and show an error message to the user.
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    logger.error(`Unable to start PHPCS: ${errorMessage}`);
+    window.showErrorMessage(`Unable to start PHPCS: ${errorMessage}`, 'OK');
+
+    // Clean up and return early.
+    cleanupRunner(key, runner);
+    logger.endTimer('Sniffer');
+    return;
+  }
 
   // Set the original command information (not parsed) for Windows ENOENT error handling
   const originalCommand: OriginalCommand = {
@@ -139,7 +211,9 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   addWindowsEnoentError(sniffer, originalCommand, 'spawn');
 
+  let nodeError: ConsoleError | null = null;
   if (sniffer.stdin) {
+    sniffer.stdin.on('error', (error) => (nodeError = error as ConsoleError));
     sniffer.stdin.write(fileText);
     sniffer.stdin.end();
   } else {
@@ -151,7 +225,6 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   let stdout = '';
   let stderr = '';
-  let nodeError: ConsoleError | null = null;
 
   if (sniffer.stdout) {
     sniffer.stdout.on('data', (data) => (stdout += data));
@@ -162,19 +235,36 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   sniffer.on('error', (error) => (nodeError = error as ConsoleError));
 
-  const done = new Promise<void>((resolve, reject) => {
-    sniffer.on('close', (exitcode) => {
+  /**
+   * Promise that resolves when the sniffer process has finished executing.
+   * Handles process exit, errors, and cancellation.
+   */
+  const done = new Promise<void>((resolve) => {
+    // Listen for cancellation requests and kill the sniffer process if needed.
+    sniffer.on('close', (exitcode, signal) => {
       logger.info(`SNIFFER EXIT CODE: ${exitcode}`);
 
       if (stderr) {
         logger.error(`SNIFFER STDERR: ${stderr.trim()}`);
       }
 
-      // If the sniffer was cancelled, OR the process was killed manually, OR there's
-      // no output from sniffer, then just resolve the promise and return early.
-      if (token.isCancellationRequested || sniffer.killed || !stdout) {
+      // If the process was cancelled, clean up and resolve the promise early.
+      if (token.isCancellationRequested) {
+        cleanupRunner(key, runner);
+        resolve();
+        return;
+      }
+
+      // If the process was killed, encountered an error, received a close signal,
+      // or produced no output, handle it as an error.
+      if (sniffer.killed || nodeError || signal || !stdout) {
+        // Clear any existing diagnostics for the document.
+        clearDocumentDiagnostics(document);
+
+        // Handle different error scenarios and construct appropriate error messages.
         let errorMsg = '';
         let extraLoggerMsg = '';
+
         // If the process was killed manually, we log an error message and inform the user.
         if (sniffer.killed) {
           errorMsg =
@@ -195,10 +285,20 @@ const validate = async (document: TextDocument): Promise<void> => {
         else if (getPhpNotFoundRegex().test(stderr)) {
           errorMsg = `Please add PHP to your system's environment path, or use the extension setting "phpExecutablePath". - PHPCS error: ${stderr}`;
         }
+        // Check if the process was terminated by a signal.
+        else if (signal) {
+          errorMsg = `PHPCS terminated by signal ${signal}.`;
+        }
+        // Otherwise, PHPCS did not produce a report.
+        else {
+          errorMsg = `PHPCS did not produce a report (exit code: ${exitcode}).`;
+        }
 
         logger.error(`${errorMsg}${extraLoggerMsg}`);
         window.showErrorMessage(errorMsg, 'OK');
 
+        // Clean up, resolve the promise, and return early.
+        cleanupRunner(key, runner);
         resolve();
         return;
       }
@@ -272,6 +372,7 @@ const setValidatorListener = (): void => {
  * Dispose Sniffer diagnostics.
  */
 export const disposeSniffer = (): void => {
+  cancelAllValidations();
   clearAllDiagnostics();
   disposeDiagnostics();
 };
@@ -300,13 +401,21 @@ export const activateSniffer = (
     null,
     subscriptions,
   );
+
+  // On text document open, validate the document.
   workspace.onDidOpenTextDocument(validate, null, subscriptions);
+
+  // On text document close, cancel validation and clear diagnostics.
   workspace.onDidCloseTextDocument(
-    clearDocumentDiagnostics,
+    (document) => {
+      cancelValidation(document.uri.toString());
+      clearDocumentDiagnostics(document);
+    },
     null,
     subscriptions,
   );
 
   refresh();
   setValidatorListener();
+  subscriptions.push(new Disposable(() => validatorListener.dispose()));
 };
