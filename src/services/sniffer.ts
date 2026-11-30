@@ -77,9 +77,8 @@ const cancelValidation = (key: string): void => {
  * Cancels and cleans up all active validations.
  */
 const cancelAllValidations = (): void => {
-  for (const [key, runner] of runnerCancellations) {
-    runner.cancel();
-    cleanupRunner(key, runner);
+  for (const key of runnerCancellations.keys()) {
+    cancelValidation(key);
   }
 };
 
