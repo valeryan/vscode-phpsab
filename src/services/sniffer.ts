@@ -11,6 +11,7 @@ import {
 import { OriginalCommand } from '../interfaces/common';
 import { ConsoleError } from '../interfaces/console-error';
 import { SettingsManager, SnifferMode } from '../interfaces/settings';
+import { SnifferRunner } from '../interfaces/sniffer';
 import { createStandardsPathResolver } from '../resolvers/standards-path-resolver';
 import {
   determineNodeError,
@@ -44,20 +45,20 @@ let settingsManager: SettingsManager;
 let validatorListener: Disposable;
 
 /**
- * A map of cancellation tokens for currently running validations.
- * @type {Map<string, CancellationTokenSource>}
+ * A map of cancellation sources and processes for running validations.
+ * @type {Map<string, SnifferRunner>}
  */
-const runnerCancellations: Map<string, CancellationTokenSource> = new Map();
+const runnerCancellations: Map<string, SnifferRunner> = new Map();
 
 /**
  * Cleans up the runner and removes it from the cancellation map.
  * @param {string} key The key corresponding to the document URI.
- * @param {CancellationTokenSource} runner The cancellation token source to clean up.
+ * @param {SnifferRunner} runner The runner to clean up.
  */
-const cleanupRunner = (key: string, runner: CancellationTokenSource): void => {
+const cleanupRunner = (key: string, runner: SnifferRunner): void => {
   if (runnerCancellations.get(key) === runner) {
     runnerCancellations.delete(key);
-    runner.dispose();
+    runner.cancellation.dispose();
   }
 };
 
@@ -68,7 +69,7 @@ const cleanupRunner = (key: string, runner: CancellationTokenSource): void => {
 const cancelValidation = (key: string): void => {
   const runner = runnerCancellations.get(key);
   if (runner) {
-    runner.cancel();
+    runner.cancellation.cancel();
     cleanupRunner(key, runner);
   }
 };
@@ -107,9 +108,11 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   logger.startTimer('Sniffer');
 
-  const runner = new CancellationTokenSource();
+  const runner: SnifferRunner = {
+    cancellation: new CancellationTokenSource(),
+  };
   runnerCancellations.set(key, runner);
-  const { token } = runner;
+  const { token } = runner.cancellation;
 
   let standard: string;
 
@@ -183,6 +186,8 @@ const validate = async (document: TextDocument): Promise<void> => {
 
     // Spawn the sniffer process with the constructed command and options.
     sniffer = spawn(command, options);
+    // Store the spawned sniffer process in the runner for later reference and management.
+    runner.process = sniffer;
   } catch (error: unknown) {
     // Clear any existing diagnostics for the document before handling the error.
     clearDocumentDiagnostics(document);
