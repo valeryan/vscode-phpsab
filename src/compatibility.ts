@@ -128,8 +128,9 @@ const getVersion = async (
   try {
     // Run the executable with --version
     let stdout: string;
+    let stderr: string;
     try {
-      ({ stdout } = await execAsync(`"${executablePath}" --version`, {
+      ({ stdout, stderr } = await execAsync(`"${executablePath}" --version`, {
         encoding: 'utf8',
         timeout: 5000,
         env: environment,
@@ -145,6 +146,12 @@ const getVersion = async (
 
     // Get the output.
     const output = stdout.toString().trim();
+    const errorOutput = stderr?.toString().trim() ?? '';
+
+    // If there is any error output, throw an error with the message.
+    if (errorOutput) {
+      throw new Error(errorOutput);
+    }
 
     // Verify that the matched string contains the output identifier.
     // This ensures it's the correct executable.
