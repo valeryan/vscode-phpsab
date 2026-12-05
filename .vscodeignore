@@ -8,4 +8,5 @@ src/**
 **/*.map
 **/*.ts
 **/.vscode-test.*
+.mocharc.json
 node_modules

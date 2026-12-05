@@ -3,9 +3,9 @@ import {
   evaluateFixerRun,
   hasValidFixedOutput,
   shouldLogStdout,
-} from '../../fixer/fixer-logic';
-import { ConsoleError } from '../../interfaces/console-error';
-import { FixerProcessResult } from '../../interfaces/fixer';
+} from '../../../fixer/fixer-logic';
+import { ConsoleError } from '../../../interfaces/console-error';
+import { FixerProcessResult } from '../../../interfaces/fixer';
 
 // Plain unit test: needs no VS Code, no PHP and no phpcbf. The fake results are modelled on what phpcbf 3 prints and returns.
 
