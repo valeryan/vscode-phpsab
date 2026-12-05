@@ -22,41 +22,24 @@ import { getArgs, getEOL, shouldProcess } from '../utils/helpers';
 import { evaluateFixerRun, shouldLogStdout } from './fixer-logic';
 import { runFixerProcess } from './fixer-process';
 
-/**
- * The shared settings manager instance used by the fixer throughout the file.
- *
- * @type {SettingsManager}
- */
+// The shared settings manager instance used by the fixer throughout the file.
 let settingsManager: SettingsManager;
 
-/**
- * Get the document range
- *
- * @param {TextDocument} document TextDocument
- * @returns {Range} The full range of the document.
- */
+// Get the full range of the document.
 const documentFullRange = (document: TextDocument) =>
   new Range(
     new Position(0, 0),
     document.lineAt(document.lineCount - 1).range.end,
   );
 
-/**
- * Check if the given range covers the entire document.
- *
- * @param {Range} range The range to check.
- * @param {TextDocument} document he text document containing the range.
- * @returns {boolean} True if the range covers the entire document, false otherwise.
- */
+// Check if the given range covers the entire document.
 const isFullDocumentRange = (range: Range, document: TextDocument): boolean =>
   range.isEqual(documentFullRange(document));
 
 /**
  * Run the fixer process and format the document.
  *
- * @param {TextDocument} document The text document to format.
- * @param {boolean} fullDocument Whether to format the full document.
- * @returns {Promise<string>} A promise that resolves to the formatted document text.
+ * @returns {Promise<string>} The formatted text, or an empty string if there is nothing to apply. Rejects with the error message if the fixer failed.
  */
 const format = async (
   document: TextDocument,
@@ -160,12 +143,7 @@ const format = async (
   return outcome.text;
 };
 
-/**
- * Activate the fixer.
- *
- * @param {Disposable[]} subscriptions The array of disposables.
- * @param {SettingsManager} manager The shared settings manager.
- */
+// Activate the fixer: registers the fix command and the PHP formatter.
 export const activateFixer = (
   subscriptions: Disposable[],
   manager: SettingsManager,
@@ -203,11 +181,10 @@ export const activateFixer = (
 };
 
 /**
- * Setup wrapper to format for extension
+ * Setup wrapper to format for extension.
  *
- * @param {TextDocument} document The text document to format.
- * @param {Range} range The range within the document to format.
- * @returns {ProviderResult<TextEdit[]>} The text edits to apply to the document.
+ * @param {Range} range The range VS Code wants formatted. The whole document gets formatted either way.
+ * @returns {ProviderResult<TextEdit[]>} One edit that replaces the whole document, or no edits if there is nothing to apply. Rejects with the error message if the fixer failed.
  */
 export const registerFixerAsDocumentProvider = (
   document: TextDocument,

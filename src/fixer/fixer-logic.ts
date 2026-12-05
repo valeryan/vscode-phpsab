@@ -11,7 +11,7 @@ import {
   getPhpNotFoundRegex,
 } from '../utils/error-handling/error-helpers';
 
-/** Error messages for the PHPCBF exit codes that mean something went wrong. */
+// Error messages for the PHPCBF exit codes that mean something went wrong.
 export const fixerExitCodeErrors: { [key: number]: string } = {
   3: 'FIXER: A general script execution error occurred.',
   16: 'FIXER: Configuration error of the application.',
@@ -23,10 +23,6 @@ export const fixerExitCodeErrors: { [key: number]: string } = {
 /**
  * Should stdout go to the log? Only if it's an error (starts with "ERROR" or a newline), otherwise it's the whole file and clutters the log.
  * phpcbf 3.x prints errors to stdout. Can be removed once we require phpcbf 4.x, which prints them to stderr.
- *
- * @param {string} stdout The raw stdout
- * @param {string} eol The end-of-line marker of the operating system
- * @returns {boolean} Whether stdout should be logged
  */
 export const shouldLogStdout = (stdout: string, eol: string): boolean => {
   return (
@@ -34,14 +30,7 @@ export const shouldLogStdout = (stdout: string, eol: string): boolean => {
   );
 };
 
-/**
- * Is stdout really fixed code? It must be non-empty, differ from the original text and not start with a newline (all stdout errors do).
- *
- * @param {string} stdout The raw stdout
- * @param {string} originalFileText The original file text
- * @param {string} eol The end-of-line marker of the operating system
- * @returns {boolean} Whether fixes were successfully applied
- */
+// Is stdout really fixed code? It must be non-empty, differ from the original text and not start with a newline (all stdout errors do).
 export const hasValidFixedOutput = (
   stdout: string,
   originalFileText: string,
@@ -55,9 +44,7 @@ export const hasValidFixedOutput = (
 /**
  * Builds the `failed` outcome for a Node error.
  *
- * @param {ConsoleError} nodeError The Node error object.
- * @param {string} error The error message so far, the Node error message gets appended to it.
- * @returns {FixerOutcome} The `failed` outcome.
+ * @param {string} error The error message so far, e.g. the one for the exit code. The Node error message gets appended to it.
  */
 const failedWithNodeError = (
   nodeError: ConsoleError,
@@ -68,14 +55,7 @@ const failedWithNodeError = (
   return { status: 'failed', error: error + errorMsg, extraLoggerMsg };
 };
 
-/**
- * Decides what a fixer run means: nothing to do, fixed text to apply, or an error to show.
- *
- * @param {FixerProcessResult} run The raw result of the fixer process.
- * @param {string} originalFileText The file text that was passed to the fixer.
- * @param {string} eol The end-of-line marker of the operating system.
- * @returns {FixerOutcome} What the extension has to do with the result.
- */
+// Decides what a fixer run means: nothing to do, fixed text to apply, or an error to show.
 export const evaluateFixerRun = (
   run: FixerProcessResult,
   originalFileText: string,
