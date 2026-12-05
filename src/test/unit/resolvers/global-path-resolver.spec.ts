@@ -2,7 +2,7 @@ import assert from 'assert';
 import fs from 'node:fs';
 import path from 'node:path';
 import sinon from 'sinon';
-import { createGlobalPathResolver } from '../../resolvers/global-path-resolver';
+import { createGlobalPathResolver } from '../../../resolvers/global-path-resolver';
 
 suite('Global Path Resolver Test Suite', () => {
   let accessStub: sinon.SinonStub;

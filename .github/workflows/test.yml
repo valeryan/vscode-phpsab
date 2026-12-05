@@ -32,5 +32,10 @@ jobs:
       - name: Run Linter
         run: npm run lint
 
-      - name: Run Test
-        run: xvfb-run npm test
+      # Plain mocha, no VS Code needed.
+      - name: Run Unit Tests
+        run: npm run test:unit
+
+      # These run inside a VS Code instance, which needs a display.
+      - name: Run VS Code Tests
+        run: xvfb-run npm run test:vscode
