@@ -3,7 +3,7 @@
  * Licensed under the MIT License. See License.md in the project root for license information.
  * ------------------------------------------------------------------------------------------ */
 import { ExtensionContext } from 'vscode';
-import { activateFixer } from './services/fixer';
+import { activateFixer } from './fixer/fixer-vscode';
 import { disposeLogger, logger } from './services/logger';
 import { createSettingsManager } from './services/settings-manager';
 import { activateSniffer, disposeSniffer } from './services/sniffer';
