@@ -1,4 +1,4 @@
-/** Fixer process execution: spawns PHPCBF and returns its raw result. Making sense of the result is the job of `fixer-logic.ts`. */
+// Fixer process execution: spawns PHPCBF and returns its raw result. Making sense of the result is the job of `fixer-logic.ts`.
 
 import { spawnSync, SpawnSyncOptions } from 'node:child_process';
 import { OriginalCommand } from '../interfaces/common';
