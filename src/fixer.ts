@@ -1,6 +1,6 @@
 /**
- * VS Code side of the fixer: registers the command and the formatter, reads the document and settings, shows notifications and logs.
- * PHPCBF itself is run by `fixer-process.ts`, and `fixer-logic.ts` decides what its result means.
+ * Fixer controller: registers the command and the formatter, reads the document and settings, shows notifications and logs.
+ * PHPCBF itself is run by `utils/process.ts`, and `fixer-logic.ts` decides what its result means.
  */
 
 import {
@@ -15,12 +15,12 @@ import {
   window,
   workspace,
 } from 'vscode';
-import { SettingsManager } from '../interfaces/settings';
-import { logger } from '../logger';
-import { createStandardsPathResolver } from '../resolvers/standards-path-resolver';
-import { getArgs, getEOL, shouldProcess } from '../utils/helpers';
 import { evaluateFixerRun, shouldLogStdout } from './fixer-logic';
-import { runFixerProcess } from './fixer-process';
+import { SettingsManager } from './interfaces/settings';
+import { logger } from './logger';
+import { createStandardsPathResolver } from './resolvers/standards-path-resolver';
+import { getArgs, shouldProcess } from './utils/helpers';
+import { runProcess } from './utils/process';
 
 /**
  * The shared settings manager instance used by the fixer throughout the file.
@@ -108,22 +108,23 @@ const format = async (
 
   const fileText = document.getText();
 
-  const run = runFixerProcess({
-    executablePath: resourceConf.executablePathCBF,
-    args: lintArgs,
-    input: fileText,
-    cwd:
-      resourceConf.workspaceRoot !== null
-        ? resourceConf.workspaceRoot
-        : undefined,
-    env: settings.environment,
-  });
-
-  const eol = getEOL();
+  const run = runProcess(
+    {
+      executablePath: resourceConf.executablePathCBF,
+      args: lintArgs,
+      input: fileText,
+      cwd:
+        resourceConf.workspaceRoot !== null
+          ? resourceConf.workspaceRoot
+          : undefined,
+      env: settings.environment,
+    },
+    'fixer',
+  );
 
   logger.info(`FIXER EXIT CODE: ${run.exitCode}`);
 
-  if (shouldLogStdout(run.stdout, eol)) {
+  if (shouldLogStdout(run.stdout)) {
     logger.info(`FIXER STDOUT: ${run.stdout.trim()}`);
   }
 
@@ -132,7 +133,7 @@ const format = async (
   }
 
   // Let the logic decide what the run means, then show and log it here.
-  const outcome = evaluateFixerRun(run, fileText, eol);
+  const outcome = evaluateFixerRun(run, fileText);
 
   if (outcome.status === 'phpNotFound') {
     window.showErrorMessage(outcome.error, 'OK');

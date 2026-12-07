@@ -1,5 +1,4 @@
 import { minimatch } from 'minimatch';
-import os from 'node:os';
 import path from 'node:path';
 import { ExtensionContext, extensions, TextDocument, window } from 'vscode';
 import type {
@@ -477,14 +476,6 @@ export const constructCommandString = (command: string, args: string[]) => {
 
   // Concatenate the command and the arguments together delimited by spaces.
   return `${command} ${args.join(' ')}`;
-};
-
-/**
- * Get the operating system-specific end-of-line marker.
- * @returns {string} The operating system-specific end-of-line marker. `\n` on POSIX and `\r\n` on Windows.
- */
-export const getEOL = (): string => {
-  return os.EOL;
 };
 
 /**
