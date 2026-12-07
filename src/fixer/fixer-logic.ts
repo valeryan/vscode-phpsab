@@ -11,7 +11,7 @@ import {
   getPhpNotFoundRegex,
 } from '../utils/error-handling/error-helpers';
 
-/** Error messages for the PHPCBF exit codes that mean something went wrong. */
+// Error messages for the PHPCBF exit codes that mean something went wrong.
 export const fixerExitCodeErrors: { [key: number]: string } = {
   3: 'FIXER: A general script execution error occurred.',
   16: 'FIXER: Configuration error of the application.',

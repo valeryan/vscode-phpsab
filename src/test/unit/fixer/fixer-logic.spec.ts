@@ -17,7 +17,7 @@ const fixed = "<?php\necho 'a';\n";
 const errorStdout =
   '\nERROR: Referenced sniff "Foo.Bar" does not exist\n\nRun "phpcbf --help" for usage information\n\n';
 
-/** Runs the logic on a fake phpcbf result. Whatever is left out means "exit code 0, no output, no error". */
+// Runs the logic on a fake phpcbf result. Whatever is left out means "exit code 0, no output, no error".
 const evaluate = (result: Partial<FixerProcessResult>) =>
   evaluateFixerRun(
     { exitCode: 0, stdout: '', stderr: '', nodeError: null, ...result },
@@ -25,7 +25,7 @@ const evaluate = (result: Partial<FixerProcessResult>) =>
     eol,
   );
 
-/** A Node error as `spawnSync` (or the Windows ENOENT detection) would hand it over. */
+// A Node error as `spawnSync` (or the Windows ENOENT detection) would hand it over.
 const nodeError = (code: string): ConsoleError =>
   Object.assign(new Error(`spawnSync phpcbf ${code}`), {
     code,
