@@ -19,14 +19,6 @@ export const isWin = (): boolean => /^win/.test(process.platform);
 export const getPlatformExtension = (): string => (isWin() ? '.bat' : '');
 
 /**
- * Get the appropriate path separator for the current platform.
- * Windows uses '\\' while POSIX systems use '/'.
- *
- * @returns The path separator for the current platform.
- */
-export const getPlatformPathSeparator = (): string => (isWin() ? '\\' : '/');
-
-/**
  * Create a process environment that includes the configured PHP directory first in the PATH.
  *
  * @param {string} phpDirectoryPath The PHP directory path.
