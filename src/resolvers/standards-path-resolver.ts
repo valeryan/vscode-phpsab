@@ -9,7 +9,6 @@ import { isSingleFileMode } from '../services/settings';
 import { getErrorCodeDescription } from '../utils/error-handling/error-helpers';
 import {
   expandHomeDir,
-  getPlatformExtension,
   getPlatformPathSeparator,
   isPathValid,
   normalizePath,
@@ -26,11 +25,8 @@ export const createStandardsPathResolver = (
   document: TextDocument,
   config: ResourceSettings,
 ): PathResolver => {
-  const extension = getPlatformExtension();
   const pathSeparator = getPlatformPathSeparator();
   return {
-    extension,
-    pathSeparator,
     resolve: async (): Promise<string> => {
       let errors: any = {};
       // `standard` may be a comma-separated list, so trim, expand `~`,
