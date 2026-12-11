@@ -1,11 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PathResolver } from '../interfaces/path-resolver';
-import {
-  expandHomeDir,
-  getPlatformExtension,
-  getPlatformPathSeparator,
-} from './path-resolver-utils';
+import { expandHomeDir } from './path-resolver-utils';
 
 /**
  * Check if the composer.lock file contains the phpcs dependency.
@@ -94,8 +90,6 @@ export const createComposerPathResolver = (
   workingPath: string = '',
 ): PathResolver => {
   return {
-    extension: getPlatformExtension(),
-    pathSeparator: getPlatformPathSeparator(),
     resolve: async (): Promise<string> => {
       let resolvedPath: string = '';
       const expandedWorkingPath = expandHomeDir(workingPath);

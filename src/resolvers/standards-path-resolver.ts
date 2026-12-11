@@ -9,8 +9,6 @@ import { isSingleFileMode } from '../services/settings';
 import { getErrorCodeDescription } from '../utils/error-handling/error-helpers';
 import {
   expandHomeDir,
-  getPlatformExtension,
-  getPlatformPathSeparator,
   isPathValid,
   normalizePath,
 } from './path-resolver-utils';
@@ -26,11 +24,10 @@ export const createStandardsPathResolver = (
   document: TextDocument,
   config: ResourceSettings,
 ): PathResolver => {
-  const extension = getPlatformExtension();
-  const pathSeparator = getPlatformPathSeparator();
+  // Get the platform-specific path separator, which is '\\' on Windows and '/' on POSIX systems.
+  const pathSeparator = path.sep;
+
   return {
-    extension,
-    pathSeparator,
     resolve: async (): Promise<string> => {
       let errors: any = {};
       // `standard` may be a comma-separated list, so trim, expand `~`,

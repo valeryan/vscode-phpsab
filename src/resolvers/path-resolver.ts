@@ -1,10 +1,7 @@
 import { PathResolver, PathResolverOptions } from '../interfaces/path-resolver';
 import { createComposerPathResolver } from './composer-path-resolver';
 import { createGlobalPathResolver } from './global-path-resolver';
-import {
-  getPlatformExtension,
-  getPlatformPathSeparator,
-} from './path-resolver-utils';
+import { getPlatformExtension } from './path-resolver-utils';
 
 /**
  * Resolve the path to an executable using the provided resolvers.
@@ -55,8 +52,6 @@ export const createPathResolver = (
   resolvers.push(createGlobalPathResolver(executableFile));
 
   return {
-    extension: getPlatformExtension(),
-    pathSeparator: getPlatformPathSeparator(),
     resolve: async (): Promise<string> => {
       return resolvePath(resolvers);
     },
