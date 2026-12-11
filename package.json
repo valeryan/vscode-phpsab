@@ -2,7 +2,7 @@
   "name": "vscode-phpsab",
   "displayName": "PHP Sniffer & Beautifier",
   "description": "PHP Sniffer & Beautifier for Visual Studio Code",
-  "version": "0.0.32",
+  "version": "0.0.33",
   "icon": "php_logo.png",
   "publisher": "valeryanm",
   "homepage": "https://github.com/valeryan/vscode-phpsab",
@@ -175,7 +175,7 @@
   },
   "dependencies": {
     "lodash": "^4.18.1",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.8"
   },
   "devDependencies": {
     "@types/lodash": "^4.17.25",
@@ -199,6 +199,11 @@
     "typescript": "^5.9.3"
   },
   "overrides": {
-    "serialize-javascript": "^7.1.3"
+    "serialize-javascript": "^7.1.3",
+    "minimatch@^3": "^3.1.5",
+    "minimatch": "^11.0.8",
+    "mocha": {
+      "glob": "14.0.3"
+    }
   }
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.0.33] - 2026-12-02
+
+### What's Changed
+* Security - bump dependency versions from dependabot by @github-actions[bot] in https://github.com/valeryan/vscode-phpsab/pull/289
+* Security - bump dependency versions from dependabot by @github-actions[bot] in https://github.com/valeryan/vscode-phpsab/pull/292
+* fix: error handling in `getVersion` function to capture `stderr` output. by @yCodeTech in https://github.com/valeryan/vscode-phpsab/pull/293
+* security: add override `minimatch` dependency to resolve vulnerable versions. by @yCodeTech in https://github.com/valeryan/vscode-phpsab/pull/294
+* fix: missing node modules by @yCodeTech in https://github.com/valeryan/vscode-phpsab/pull/296
+
+
+**Full Changelog**: https://github.com/valeryan/vscode-phpsab/compare/v0.0.32...v0.0.33
+
+
 ## [0.0.32] - 2026-11-16
 
 ### What's Changed
