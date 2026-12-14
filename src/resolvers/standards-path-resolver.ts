@@ -9,6 +9,7 @@ import { isSingleFileMode } from '../services/settings';
 import { getErrorCodeDescription } from '../utils/error-handling/error-helpers';
 import {
   expandHomeDir,
+  isFile,
   isPathValid,
   normalizePath,
 } from './path-resolver-utils';
@@ -191,7 +192,7 @@ const findRuleset = async (
       await fs.access(candidate, fs.constants.R_OK);
 
       // If the candidate is not a file, record it as an error and continue.
-      if (!(await fs.stat(candidate)).isFile()) {
+      if (!(await isFile(candidate))) {
         const paths = errors.get('NOT_A_FILE') ?? [];
         paths.push(candidate);
         errors.set('NOT_A_FILE', paths);
