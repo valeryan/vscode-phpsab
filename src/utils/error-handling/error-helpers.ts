@@ -50,6 +50,12 @@ export const getErrorCodeDescription = (code: string): string => {
     ERR_OPERATION_FAILED: 'A general script execution error occurred.',
   };
 
+  // Custom errors.
+  const customErrorMessages: { [key: string]: string } = {
+    NO_WORKSPACE: 'No workspace folder found for the document.',
+    NOT_A_FILE: 'The ruleset candidate is not a file.',
+  };
+
   // System errors (e.g. ENOENT, EACCES, etc)
   const nodeSystemMessages = getSystemErrorMap().values();
 
@@ -57,6 +63,7 @@ export const getErrorCodeDescription = (code: string): string => {
   const errorMap = [
     ...nodeSystemMessages,
     ...Object.entries(nodeErrorMessages),
+    ...Object.entries(customErrorMessages),
   ];
 
   // Search through the error map to find the error by name

@@ -151,7 +151,7 @@ export const isPathValid = (
 };
 
 /**
- * Check if the given executable path exists and is accessible.
+ * Check if the given executable path exists and is a file and is executable.
  * @param {string} path The path to the executable file.
  * @returns {Promise<boolean>} A promise that resolves to true if the executable exists and is accessible, false otherwise.
  */
@@ -163,8 +163,7 @@ export const executableExists = async (path: string): Promise<boolean> => {
     }
 
     // Check if the path is a file, if it's not return false.
-    const stat = await fs.stat(path);
-    if (!stat.isFile()) {
+    if (!(await isFile(path))) {
       return false;
     }
 
@@ -175,4 +174,18 @@ export const executableExists = async (path: string): Promise<boolean> => {
   } catch (error) {
     return false;
   }
+};
+
+/**
+ * Checks if the given path is a file.
+ * @param {string} path The path to check.
+ * @returns {Promise<boolean>} `true` if the path is a file, `false` if it is empty or not a file.
+ * @throws If the path cannot be inspected.
+ */
+export const isFile = async (path: string): Promise<boolean> => {
+  if (!path) {
+    return false;
+  }
+
+  return (await fs.stat(path)).isFile();
 };

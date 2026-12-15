@@ -11,7 +11,6 @@ import {
 import { OriginalCommand } from '../interfaces/common';
 import { ConsoleError } from '../interfaces/console-error';
 import { SettingsManager, SnifferMode } from '../interfaces/settings';
-import { createStandardsPathResolver } from '../resolvers/standards-path-resolver';
 import {
   determineNodeError,
   getPhpNotFoundRegex,
@@ -88,11 +87,9 @@ const validate = async (document: TextDocument): Promise<void> => {
 
   let standard: string;
 
+  // Attempt to resolve the standards path for the sniffer, otherwise handle errors gracefully.
   try {
-    standard = await createStandardsPathResolver(
-      document,
-      resourceConf,
-    ).resolve();
+    standard = await settingsManager.resolveStandard(document, resourceConf);
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     window.showErrorMessage(errorMessage, 'OK');
