@@ -110,7 +110,7 @@ export const resolvePhpExecutablePath = async (
         }
       }
       // Case B: executable file path (e.g. "C:\php\8.2\php.exe" or "/usr/bin/php").
-      else if (stat.isFile() && (await executableExists(expandedPath))) {
+      else if (await executableExists(expandedPath)) {
         // Get the directory containing the PHP executable (e.g. "C:\php\8.2" or "/usr/local/bin").
         resolvedDir = path.dirname(expandedPath);
       }

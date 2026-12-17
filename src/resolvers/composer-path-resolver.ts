@@ -1,15 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PathResolver } from '../interfaces/path-resolver';
-import {
-  expandHomeDir,
-  getPlatformExtension,
-  getPlatformPathSeparator,
-} from './path-resolver-utils';
+import { expandHomeDir } from './path-resolver-utils';
 
 /**
  * Check if the composer.lock file contains the phpcs dependency.
- * @param composerLockPath The path to the composer.lock file.
+ * @param {string} composerLockPath The path to the composer.lock file.
  * @returns {Promise<boolean>} A promise that resolves to `true` if the composer.lock file contains the phpcs dependency, `false` otherwise.
  */
 const hasComposerDependency = async (
@@ -85,30 +81,29 @@ const getVendorPath = async (
  * executable within the composer vendor directory.
  * @param {string} executableFile The name of the executable file to resolve within the composer vendor directory.
  * @param {string} workspaceRoot The root path of the workspace.
- * @param {string} workingPath The working path relative to the workspace root.
- * @returns {PathResolver} A PathResolver object for the specified executable within the composer vendor directory.
+ * @param {string} composerJsonPath The working path relative to the workspace root.
+ * @returns {PathResolver} A {@link PathResolver} object for the specified executable
+ * within the composer vendor directory.
  */
 export const createComposerPathResolver = (
   executableFile: string,
   workspaceRoot: string,
-  workingPath: string = '',
+  composerJsonPath: string = '',
 ): PathResolver => {
   return {
-    extension: getPlatformExtension(),
-    pathSeparator: getPlatformPathSeparator(),
     resolve: async (): Promise<string> => {
       let resolvedPath: string = '';
-      const expandedWorkingPath = expandHomeDir(workingPath);
+      const expandedWorkingPath = expandHomeDir(composerJsonPath);
       const fullWorkingPath = path.isAbsolute(expandedWorkingPath)
         ? expandedWorkingPath
         : path
             .join(workspaceRoot, expandedWorkingPath)
             .replace(/composer.json$/, '');
 
-      let composerJsonPath = '';
+      let composerFile = '';
       let composerLockPath = '';
       try {
-        composerJsonPath = await fs.realpath(
+        composerFile = await fs.realpath(
           path.join(fullWorkingPath, 'composer.json'),
         );
 
@@ -119,7 +114,7 @@ export const createComposerPathResolver = (
         return '';
       }
 
-      const vendorPath = await getVendorPath(composerJsonPath, executableFile);
+      const vendorPath = await getVendorPath(composerFile, executableFile);
       const hasPhpcs = await hasComposerDependency(composerLockPath);
 
       if (hasPhpcs && vendorPath) {

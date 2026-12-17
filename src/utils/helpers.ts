@@ -490,9 +490,10 @@ export const getEOL = (): string => {
 /**
  * Determines if a document should be processed.
  *
- * @param document - The document to check.
+ * @param {TextDocument} document The document to check.
+ * @param {ResourceSettings} resourceConf The resource-specific settings.
  * @param {ToolType} toolType The type of tool being executed (e.g., 'sniffer', 'fixer').
- * @returns `true` if the document should be processed, `false` otherwise.
+ * @returns {boolean} `true` if the document should be processed, `false` otherwise.
  */
 export const shouldProcess = (
   document: TextDocument,

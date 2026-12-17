@@ -1,3 +1,19 @@
+import type { Disposable, TextDocument } from 'vscode';
+import type { ResourceSettings } from './settings';
+
+/**
+ * Shared, cached resolution of coding standards for documents.
+ */
+export interface StandardsPathCache extends Disposable {
+  /**
+   * Resolves the standards path resolver and adds the result to the cache.
+   * @param {TextDocument} document The text document for which to resolve the standards path.
+   * @param {ResourceSettings} config The resource settings.
+   * @returns {Promise<string>} A {@link PathResolver} that resolves to the absolute path of the standards path.
+   */
+  resolve(document: TextDocument, config: ResourceSettings): Promise<string>;
+}
+
 /**
  * A path resolver.
  */
@@ -7,15 +23,6 @@ export interface PathResolver {
    * @returns {Promise<string>} A promise that resolves to the absolute path.
    */
   resolve: () => Promise<string>;
-  /**
-   * The file extension used by the executable (e.g., '.exe' on Windows).
-   */
-  extension: string;
-
-  /**
-   * The path separator used by the operating system (e.g., '/' on Unix, '\\' on Windows).
-   */
-  pathSeparator: string;
 }
 
 /**

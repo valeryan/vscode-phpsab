@@ -1,9 +1,12 @@
+import type { TextDocument } from 'vscode';
 import { Disposable, EventEmitter, workspace } from 'vscode';
 import {
+  ResourceSettings,
   Settings,
   SettingsChange,
   SettingsManager,
 } from '../interfaces/settings';
+import { createStandardsPathCache } from '../resolvers/standards-path-cache';
 import { logger } from './logger';
 import { loadSettings } from './settings';
 
@@ -49,6 +52,8 @@ export const createSettingsManager = (): SettingsManager => {
    * @type {Disposable[]}
    */
   const disposables: Disposable[] = [];
+  let standardsPathCache:
+    ReturnType<typeof createStandardsPathCache> | undefined;
 
   /**
    * The configuration change event listener that will trigger a settings reload when
@@ -170,7 +175,7 @@ export const createSettingsManager = (): SettingsManager => {
 
   // Return the settings manager object with the current settings,
   // change event, reload, and dispose methods.
-  return {
+  const manager: SettingsManager = {
     get current(): Settings {
       if (!settings) {
         throw new Error('Settings have not been loaded yet.');
@@ -178,7 +183,19 @@ export const createSettingsManager = (): SettingsManager => {
       return settings;
     },
     onDidChange: emitter.event,
+    resolveStandard: (
+      document: TextDocument,
+      resourceSettings: ResourceSettings,
+    ): Promise<string> => {
+      standardsPathCache ??= createStandardsPathCache(manager);
+      return standardsPathCache.resolve(document, resourceSettings);
+    },
     reload,
-    dispose: () => disposables.forEach((disposable) => disposable.dispose()),
+    dispose: () => {
+      standardsPathCache?.dispose();
+      disposables.forEach((disposable) => disposable.dispose());
+    },
   };
+
+  return manager;
 };
