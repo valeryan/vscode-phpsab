@@ -6,7 +6,9 @@ import { getPlatformExtension } from './path-resolver-utils';
 /**
  * Resolve the path to an executable using the provided resolvers.
  * @param {PathResolver[]} resolvers An array of PathResolver objects to attempt resolution with.
- * @returns {Promise<string>} A promise that resolves to the resolved path of the executable.
+ * @returns {Promise<string>} A promise that resolves to the resolved path of the executable, or an
+ * empty string if no path could be resolved.
+ * @throws {Error} If no path could be resolved.
  */
 const resolvePath = async (resolvers: PathResolver[]): Promise<string> => {
   let resolvedPath: string = '';
@@ -27,7 +29,7 @@ const resolvePath = async (resolvers: PathResolver[]): Promise<string> => {
  * Create a path resolver for the specified executable.
  * @param {PathResolverOptions} options The options for creating the path resolver.
  * @param {string} executable The name of the executable to resolve.
- * @returns {PathResolver} A PathResolver object for the specified executable.
+ * @returns {PathResolver} A {@link PathResolver} object for the specified executable.
  */
 export const createPathResolver = (
   options: PathResolverOptions,

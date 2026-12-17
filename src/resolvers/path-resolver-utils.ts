@@ -5,7 +5,7 @@ import path from 'node:path';
 /**
  * Is the current platform Windows?
  *
- * @returns boolean
+ * @returns {boolean} `true` if the current platform is Windows, `false` otherwise.
  */
 export const isWin = (): boolean => /^win/.test(process.platform);
 
@@ -51,8 +51,8 @@ export const createEnv = (phpDirectoryPath: string): NodeJS.ProcessEnv => {
 /**
  * Normalize a path to the correct format for the current operating system.
  *
- * @param string The path to normalize.
- * @returns The normalized path.
+ * @param {string} string The path to normalize.
+ * @returns {string} The normalized path.
  */
 export const normalizePath = (string: string): string => {
   if (string === '') return '';
@@ -64,8 +64,8 @@ export const normalizePath = (string: string): string => {
  * `path.isAbsolute()` treats `~/...` as a relative path, so this must run
  * before any absolute/relative branching on user-provided paths.
  *
- * @param inputPath The path to expand.
- * @returns The path with a leading `~` expanded to the home directory.
+ * @param {string} inputPath The path to expand.
+ * @returns {string} The path with a leading `~` expanded to the home directory.
  */
 export const expandHomeDir = (inputPath: string): string => {
   if (!inputPath) return inputPath;

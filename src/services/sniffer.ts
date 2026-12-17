@@ -63,7 +63,7 @@ const cleanupRunner = (key: string, runner: CancellationTokenSource): void => {
 /**
  * Validates and lints a document.
  *
- * @param document - The document to lint.
+ * @param {TextDocument} document The document to lint.
  * @returns {Promise<void>} A void promise that resolves once the validation is complete.
  */
 const validate = async (document: TextDocument): Promise<void> => {

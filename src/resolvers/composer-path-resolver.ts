@@ -5,7 +5,7 @@ import { expandHomeDir } from './path-resolver-utils';
 
 /**
  * Check if the composer.lock file contains the phpcs dependency.
- * @param composerLockPath The path to the composer.lock file.
+ * @param {string} composerLockPath The path to the composer.lock file.
  * @returns {Promise<boolean>} A promise that resolves to `true` if the composer.lock file contains the phpcs dependency, `false` otherwise.
  */
 const hasComposerDependency = async (
@@ -82,7 +82,8 @@ const getVendorPath = async (
  * @param {string} executableFile The name of the executable file to resolve within the composer vendor directory.
  * @param {string} workspaceRoot The root path of the workspace.
  * @param {string} workingPath The working path relative to the workspace root.
- * @returns {PathResolver} A PathResolver object for the specified executable within the composer vendor directory.
+ * @returns {PathResolver} A {@link PathResolver} object for the specified executable
+ * within the composer vendor directory.
  */
 export const createComposerPathResolver = (
   executableFile: string,

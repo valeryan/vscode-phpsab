@@ -19,7 +19,7 @@ import {
  * based on the provided document and configuration.
  * @param {TextDocument} document The text document for which to resolve the coding standard.
  * @param {ResourceSettings} config The resource settings containing the coding standard configuration.
- * @returns {PathResolver} A PathResolver object for the specified document and configuration, which resolves the path to the appropriate coding standard ruleset.
+ * @returns {PathResolver} A {@link PathResolver} object for the specified document and configuration, which resolves the path to the appropriate coding standard ruleset.
  */
 export const createStandardsPathResolver = (
   document: TextDocument,
