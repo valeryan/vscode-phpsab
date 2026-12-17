@@ -81,29 +81,29 @@ const getVendorPath = async (
  * executable within the composer vendor directory.
  * @param {string} executableFile The name of the executable file to resolve within the composer vendor directory.
  * @param {string} workspaceRoot The root path of the workspace.
- * @param {string} workingPath The working path relative to the workspace root.
+ * @param {string} composerJsonPath The working path relative to the workspace root.
  * @returns {PathResolver} A {@link PathResolver} object for the specified executable
  * within the composer vendor directory.
  */
 export const createComposerPathResolver = (
   executableFile: string,
   workspaceRoot: string,
-  workingPath: string = '',
+  composerJsonPath: string = '',
 ): PathResolver => {
   return {
     resolve: async (): Promise<string> => {
       let resolvedPath: string = '';
-      const expandedWorkingPath = expandHomeDir(workingPath);
+      const expandedWorkingPath = expandHomeDir(composerJsonPath);
       const fullWorkingPath = path.isAbsolute(expandedWorkingPath)
         ? expandedWorkingPath
         : path
             .join(workspaceRoot, expandedWorkingPath)
             .replace(/composer.json$/, '');
 
-      let composerJsonPath = '';
+      let composerFile = '';
       let composerLockPath = '';
       try {
-        composerJsonPath = await fs.realpath(
+        composerFile = await fs.realpath(
           path.join(fullWorkingPath, 'composer.json'),
         );
 
@@ -114,7 +114,7 @@ export const createComposerPathResolver = (
         return '';
       }
 
-      const vendorPath = await getVendorPath(composerJsonPath, executableFile);
+      const vendorPath = await getVendorPath(composerFile, executableFile);
       const hasPhpcs = await hasComposerDependency(composerLockPath);
 
       if (hasPhpcs && vendorPath) {

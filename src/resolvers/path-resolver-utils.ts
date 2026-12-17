@@ -51,12 +51,12 @@ export const createEnv = (phpDirectoryPath: string): NodeJS.ProcessEnv => {
 /**
  * Normalize a path to the correct format for the current operating system.
  *
- * @param {string} string The path to normalize.
+ * @param {string} path The path to normalize.
  * @returns {string} The normalized path.
  */
-export const normalizePath = (string: string): string => {
-  if (string === '') return '';
-  return path.normalize(string);
+export const normalizePath = (path: string): string => {
+  if (path === '') return '';
+  return path.normalize(path);
 };
 
 /**
