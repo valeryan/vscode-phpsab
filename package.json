@@ -170,7 +170,9 @@
     "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
     "lint": "eslint src --ext ts",
     "pretest": "npm run compile",
-    "test": "vscode-test",
+    "test": "mocha && vscode-test",
+    "test:unit": "npm run compile && mocha",
+    "test:vscode": "npm run compile && vscode-test",
     "ts-watch": "tsc --noEmit --watch -p ./"
   },
   "dependencies": {

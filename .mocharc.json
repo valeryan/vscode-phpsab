@@ -1,0 +1,4 @@
+{
+  "ui": "tdd",
+  "spec": "out/test/unit/**/*.spec.js"
+}
