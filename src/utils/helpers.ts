@@ -199,29 +199,43 @@ const validateAdditionalArguments = (
 };
 
 /**
+ * Quotes a command line argument based on the OS, so it reaches the shell as a single literal value.
+ * Wraps the argument in the appropriate quotes for the OS;
+ * Windows uses double quotes and *nix uses single quotes.
+ *
+ * - *nix: a single quote cannot be escaped inside single quotes, so each one is written as
+ * `'\''` (close the quote, add an escaped quote, reopen the quote).
+ * - Windows: `cmd.exe` expands `%VAR%` even inside double quotes, and there is no way to escape it
+ * there. So the quotes are escaped as well as every `cmd.exe` special character, with a caret
+ * (`^`), so that `cmd.exe` never treats any of the value as syntax. The `^` characters are removed
+ * by `cmd.exe`, leaving the quoted value for the program to receive.
+ *
+ * @see https://ss64.com/nt/syntax-esc.html#quotes for Windows quoting rules
+ * @see https://ss64.com/bash/syntax-quoting.html for *nix quoting rules
+ *
+ * @param {string} arg The argument to quote.
+ * @returns {string} The quoted argument.
+ */
+const quoteArg = (arg: string): string => {
+  if (!isWin()) {
+    return `'${arg.replace(/'/g, `'\\''`)}'`;
+  }
+
+  // Double any backslashes at the end of the value, so they don't escape the closing quote.
+  const value = arg.replace(/\\+$/, (backslashes) => backslashes + backslashes);
+
+  return `"${value}"`.replace(/([()\][%!^"`<>&|;, \t*?])/g, '^$1');
+};
+
+/**
  * Parse command line arguments.
  * @param {string[]} args The command line arguments to parse.
  * @returns {string[]} The parsed arguments.
  */
 export const parseArgs = (args: string[]): string[] => {
-  /**
-   * Quotes a command line argument based on the OS.
-   * Wraps the argument in the appropriate quotes for the OS;
-   * Windows uses double quotes and *nix uses single quotes.
-   *
-   * @see https://ss64.com/nt/syntax-esc.html#quotes for Windows quoting rules
-   * @see https://ss64.com/bash/syntax-quoting.html for *nix quoting rules
-   *
-   * @param {string} arg The argument to quote.
-   * @returns {string} The quoted argument.
-   */
-  const quote = isWin()
-    ? (arg: string) => `"${arg}"`
-    : (arg: string) => `'${arg}'`;
-
   // Wrap each argument in OS-appropriate quotes to preserve
   // spaces in paths and prevent command injection.
-  return args.map(quote);
+  return args.map(quoteArg);
 };
 
 /**
@@ -471,8 +485,9 @@ const isAdditionalArgumentKey = (
  * @returns {string} The constructed command string.
  */
 export const constructCommandString = (command: string, args: string[]) => {
-  // Wrap command in quotes to handle spaces in paths.
-  command = `"${command}"`;
+  // Wrap command in quotes to handle spaces in paths. The command path can contain
+  // workspace folder names, so it must be quoted in the same injection-safe way as the args.
+  command = quoteArg(command);
 
   // Concatenate the command and the arguments together delimited by spaces.
   return `${command} ${args.join(' ')}`;
