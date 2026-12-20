@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.0.34] - 2026-12-20
+
+### What's Changed
+* security: escape shell metacharacters in spawned command paths. by @yCodeTech in https://github.com/valeryan/vscode-phpsab/pull/301
+
+
+**Full Changelog**: https://github.com/valeryan/vscode-phpsab/compare/v0.0.33...v0.0.34
+
+
 ## [0.0.33] - 2026-12-02
 
 ### What's Changed
