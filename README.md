@@ -391,7 +391,11 @@ The following values are applicable:
 
 [ *Scope:* Resource | Optional | *Type:* boolean | *Default:* true ]
 
-Automatically search for any allowed ruleset file, as defined in the [`phpsab.allowedAutoRulesets`](#phpsaballowedautorulesets) setting, to use as configuration. Overrides `phpsab.standard` configuration when a ruleset is found. If `phpcs` finds a configuration file through auto search this extension should similarly find that configuration file and apply fixes based on the same configuration.
+Automatically search for any allowed ruleset file, as defined in the [`phpsab.allowedAutoRulesets`](#phpsaballowedautorulesets) setting, to use as configuration. A found ruleset overrides `phpsab.standard` when the setting is empty or includes a path. If the setting contains only standard names, auto-search is skipped and those names are used instead. If `phpcs` finds a ruleset file through it's own auto search, this extension should similarly find that configuration file and apply fixes based on the same ruleset.
+
+If a ruleset candidate cannot be read or is not a file, the search continues until a valid ruleset is found or all candidates are exhausted. When a later candidate is used, skipped candidates other than non-existent files are reported in the extension output.
+
+The auto ruleset search is cached and the results are shared by the sniffer and fixer for files in the same directory. The cache is cleared when settings or workspace folders change, and when VS Code detects relevant file changes. If no ruleset is found, a warning is shown after the cache is cleared. Changes excluded from VS Code's file watcher may require a settings or workspace reload.
 
 > **NOTE:** This option does not apply for unsaved documents (in-memory).
 

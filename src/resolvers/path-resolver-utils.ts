@@ -5,7 +5,7 @@ import path from 'node:path';
 /**
  * Is the current platform Windows?
  *
- * @returns boolean
+ * @returns {boolean} `true` if the current platform is Windows, `false` otherwise.
  */
 export const isWin = (): boolean => /^win/.test(process.platform);
 
@@ -17,14 +17,6 @@ export const isWin = (): boolean => /^win/.test(process.platform);
  * @returns The executable script extension for the current platform.
  */
 export const getPlatformExtension = (): string => (isWin() ? '.bat' : '');
-
-/**
- * Get the appropriate path separator for the current platform.
- * Windows uses '\\' while POSIX systems use '/'.
- *
- * @returns The path separator for the current platform.
- */
-export const getPlatformPathSeparator = (): string => (isWin() ? '\\' : '/');
 
 /**
  * Create a process environment that includes the configured PHP directory first in the PATH.
@@ -59,12 +51,12 @@ export const createEnv = (phpDirectoryPath: string): NodeJS.ProcessEnv => {
 /**
  * Normalize a path to the correct format for the current operating system.
  *
- * @param string The path to normalize.
- * @returns The normalized path.
+ * @param {string} inputPath The path to normalize.
+ * @returns {string} The normalized path.
  */
-export const normalizePath = (string: string): string => {
-  if (string === '') return '';
-  return path.normalize(string);
+export const normalizePath = (inputPath: string): string => {
+  if (inputPath === '') return '';
+  return path.normalize(inputPath);
 };
 
 /**
@@ -72,8 +64,8 @@ export const normalizePath = (string: string): string => {
  * `path.isAbsolute()` treats `~/...` as a relative path, so this must run
  * before any absolute/relative branching on user-provided paths.
  *
- * @param inputPath The path to expand.
- * @returns The path with a leading `~` expanded to the home directory.
+ * @param {string} inputPath The path to expand.
+ * @returns {string} The path with a leading `~` expanded to the home directory.
  */
 export const expandHomeDir = (inputPath: string): string => {
   if (!inputPath) return inputPath;
@@ -159,7 +151,7 @@ export const isPathValid = (
 };
 
 /**
- * Check if the given executable path exists and is accessible.
+ * Check if the given executable path exists and is a file and is executable.
  * @param {string} path The path to the executable file.
  * @returns {Promise<boolean>} A promise that resolves to true if the executable exists and is accessible, false otherwise.
  */
@@ -171,8 +163,7 @@ export const executableExists = async (path: string): Promise<boolean> => {
     }
 
     // Check if the path is a file, if it's not return false.
-    const stat = await fs.stat(path);
-    if (!stat.isFile()) {
+    if (!(await isFile(path))) {
       return false;
     }
 
@@ -183,4 +174,18 @@ export const executableExists = async (path: string): Promise<boolean> => {
   } catch (error) {
     return false;
   }
+};
+
+/**
+ * Checks if the given path is a file.
+ * @param {string} path The path to check.
+ * @returns {Promise<boolean>} `true` if the path is a file, `false` if it is empty or not a file.
+ * @throws If the path cannot be inspected.
+ */
+export const isFile = async (path: string): Promise<boolean> => {
+  if (!path) {
+    return false;
+  }
+
+  return (await fs.stat(path)).isFile();
 };

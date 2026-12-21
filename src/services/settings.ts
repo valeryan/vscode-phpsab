@@ -40,8 +40,8 @@ const resolveRootPath = (resource: Uri): string => {
 /**
  * Validate the PHPCS and PHPCBF executables, ensuring that they exist
  * at the specified paths and disabling sniffer or fixer if necessary.
- * @param settings The resource-specific settings to validate.
- * @param resource The resource (workspace folder or single file) for which the settings are being validated.
+ * @param {ResourceSettings} settings The resource-specific settings to validate.
+ * @param {string} resource The resource (workspace folder or single file) for which the settings are being validated.
  * @returns {Promise<ResourceSettings>} The validated resource settings.
  */
 const validate = async (

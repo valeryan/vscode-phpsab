@@ -125,7 +125,7 @@ export const endTimer = (key: string): void => {
 /**
  * Check and cleanup timers that have expired.
  * @param {string} key The identifier for timer
- * @returns void
+ * @returns {void}
  */
 const checkTimer = (key: string): void => {
   const startTimeValue = startTime[key];

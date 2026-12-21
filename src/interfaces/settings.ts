@@ -1,4 +1,4 @@
-import type { Disposable, Event } from 'vscode';
+import type { Disposable, Event, TextDocument } from 'vscode';
 import { ToolExecutable } from './common';
 
 export type SnifferMode = 'onSave' | 'onType';
@@ -147,6 +147,18 @@ export interface SettingsManager extends Disposable {
    * Fires after each successful settings reload.
    */
   readonly onDidChange: Event<SettingsChange>;
+
+  /**
+   * Resolves the coding standard for the given document, sharing
+   * cached ruleset lookups between sniffer and fixer.
+   * @param {TextDocument} document The text document for which to resolve the coding standard.
+   * @param {ResourceSettings} resourceSettings The resource settings.
+   * @returns {Promise<string>} A promise that resolves to the resolved coding standard.
+   */
+  resolveStandard(
+    document: TextDocument,
+    resourceSettings: ResourceSettings,
+  ): Promise<string>;
 
   /**
    * Reload the settings.
