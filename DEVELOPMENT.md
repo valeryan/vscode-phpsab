@@ -27,6 +27,15 @@ To run the development version of the `vscode-phpsab` extension:
 
 This will launch a new VS Code window named `Extension Development Host`, automatically using the development version of the `vscode-phpsab` extension.
 
+## Running Tests
+
+There are two test setups, each with its own folder and command. Every `*.spec.ts` file in a folder is picked up automatically.
+
+- `src/test/unit/`: tests that run in plain Node, without VS Code. Run them with `npm run test:unit`.
+- `src/test/vscode/`: tests that need the VS Code API. Run them with `npm run test:vscode`, which starts a VS Code instance.
+
+`npm test` runs both. A test in `src/test/unit/` must not import `vscode`, neither directly nor through the code it tests.
+
 ## Installing the Development Version
 
 To install a development version of this extension for testing you will need to install the vsce package and package the project into a `.vsix` file.
