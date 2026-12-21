@@ -20,11 +20,11 @@ Please report suspected security vulnerabilities using GitHub's private[Report a
 
 Please include:
 
-- The affected extension versions and/or relevant dependency versions;
-- A clear description of the vulnerability and its potential impact;
-- Steps to reproduce or a proof of concept;
-- Relevant configuration, logs, or screenshots with secrets removed;
-- Any suggested mitigation or fix, if available.
+- A clear description of the vulnerability;
+- Steps to reproduce or a proof of concept, with any relevant configuration details;
+- A description of the potential impact of the vulnerability;
+- Any suggested mitigation or fix, if available;
+- The affected extension versions and/or relevant dependency versions.
 
 Once a vulnerability report is received, maintainers will acknowledge it as soon as possible and start investigating the issue. Then they will proceed to work on a fix or mitigation.
 
