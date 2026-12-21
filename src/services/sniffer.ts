@@ -116,9 +116,10 @@ const validate = async (document: TextDocument): Promise<void> => {
         ? resourceConf.workspaceRoot
         : undefined,
     env: settings.environment,
-    // Required to prevent EINVAL errors when spawning .bat files on Windows.
+    // Shell is required to prevent EINVAL errors when spawning .bat files on Windows.
     // https://github.com/valeryan/vscode-phpsab/issues/128
     // https://github.com/nodejs/node/issues/52554
+    // It can be a string to test with a specific shell like 'C:\\Program Files\\Git\\bin\\bash.exe'
     shell: true,
   };
 
