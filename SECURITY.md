@@ -14,7 +14,7 @@ The extension also depends on external tools including PHPCS/PHPCBF and PHP, and
 
 ## Reporting a Vulnerability
 
-Please report suspected security vulnerabilities using GitHub's private[Report a vulnerability](https://github.com/valeryan/vscode-phpsab/security/advisories/new) feature. Include enough detail for maintainers to understand and reproduce the issue.
+Please report suspected security vulnerabilities using GitHub's private [Report a vulnerability](https://github.com/valeryan/vscode-phpsab/security/advisories/new) feature. Include enough detail for maintainers to understand and reproduce the issue.
 
 **Do not report security vulnerabilities through public GitHub issues or pull requests.**
 
